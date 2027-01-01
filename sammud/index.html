@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sammude kalkulaator</title>
+<meta name="description" content="Sisesta sammude eesmärk, praegune skoor ja tähtaeg – kalkulaator näitab kohe, mitu sammu päevas on vaja, et eesmärk täis saada.">
+<meta name="theme-color" content="#0a2540">
+<link rel="canonical" href="https://laht.net/sammud/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sammud">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="et_EE">
+<meta property="og:site_name" content="laht.net">
+<meta property="og:title" content="Sammude kalkulaator">
+<meta property="og:description" content="Mitu sammu päevas on vaja, et eesmärk täis saada? Sisesta eesmärk, praegune skoor ja tähtaeg.">
+<meta property="og:url" content="https://laht.net/sammud/">
+<meta property="og:image" content="https://laht.net/sammud/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sammude kalkulaator: 10 463 sammu päevas, edenemisriba ja jalajäljed tumesinisel taustal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sammude kalkulaator">
+<meta name="twitter:description" content="Mitu sammu päevas on vaja, et eesmärk täis saada?">
+<meta name="twitter:image" content="https://laht.net/sammud/og.png">
+<style>
+:root{--bg:#0a2540;--ink:#fff;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(255,255,255,.18);--field:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:#0a2540;color:#fff;font:16px/1.55 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:34px;font-weight:600;line-height:1.05;margin:0 0 6px}
+.sub{color:#8fd3ff;margin:0 0 28px}
+.hero{border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);padding:28px 0;margin-bottom:28px}
+.big{font-size:96px;font-weight:300;line-height:1;letter-spacing:-.02em}
+.big small{font-size:18px;font-weight:400;color:#8fd3ff;letter-spacing:0;margin-left:8px}
+.msg{margin:10px 0 0;font-size:17px}
+.bar{height:14px;background:rgba(255,255,255,.08);border-radius:7px;overflow:hidden;margin:22px 0 8px}
+.bar i{display:block;height:100%;background:#ff5c8a;width:0;-webkit-transition:width .3s;transition:width .3s}
+.stats{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;color:#8fd3ff;font-size:15px}
+.stats span{margin:0 28px 8px 0}
+.stats b{color:#fff;font-weight:600}
+.row{margin-bottom:16px}
+label{display:block;font-size:14px;color:#8fd3ff;margin-bottom:6px}
+input[type=text],input[type=date]{-webkit-appearance:none;display:block;width:100%;font-family:inherit;font-size:18px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 12px;min-height:48px}
+.chk{display:block;font-size:16px;color:#fff;line-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0 10px 0 0;vertical-align:middle}
+@media (max-width:500px){.big{font-size:64px}h1{font-size:28px}}
+@media (min-width:700px){.cols{overflow:hidden;margin:0 -8px}.cols .row{float:left;width:33.333%;padding:0 8px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sammude kalkulaator</h1>
+<p class="sub">Mitu sammu päevas on vaja, et eesmärk täis saada?</p>
+
+<section class="hero">
+  <div class="big"><span id="perDay">–</span><small>sammu päevas</small></div>
+  <p class="msg" id="msg"></p>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="stats">
+    <span>Tehtud <b id="pct">–</b></span>
+    <span>Puudu <b id="left">–</b></span>
+    <span>Päevi jäänud <b id="days">–</b></span>
+    <span>Nädalas <b id="perWeek">–</b></span>
+  </div>
+</section>
+
+<form id="f" onsubmit="return false">
+  <div class="cols">
+    <div class="row"><label for="goal">Eesmärk (sammu)</label><input id="goal" type="text" inputmode="numeric" pattern="[0-9 ]*" value="4 000 000"></div>
+    <div class="row"><label for="cur">Praegune skoor</label><input id="cur" type="text" inputmode="numeric" pattern="[0-9 ]*" value="" placeholder="nt 3 500 000"></div>
+    <div class="row"><label for="end">Tähtaeg (AAAA-KK-PP)</label><input id="end" type="date"></div>
+  </div>
+  <label class="chk"><input id="today" type="checkbox" checked>Arvesta tänane päev kaasa</label>
+</form>
+</main>
+
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}
+function num(s){return Number(String(s).replace(/[^\d]/g,''))||0}
+function pad(n){return (n<10?'0':'')+n}
+var now=new Date();
+if(!$('end').value)$('end').value=now.getFullYear()+'-12-31';
+
+function calc(){
+  var goal=num($('goal').value),cur=num($('cur').value);
+  var p=String($('end').value||'').replace(/[^\d-]/g,'').split('-'),y=+p[0],m=+p[1],d=+p[2];
+  var t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var end=(y&&m&&d)?new Date(y,m-1,d):t0;
+  var days=Math.round((end-t0)/864e5)+($('today').checked?1:0);
+  var left=Math.max(goal-cur,0);
+  var pct=goal?Math.min(cur/goal*100,100):0;
+  $('fill').style.width=pct+'%';
+  $('pct').textContent=pct.toFixed(1).replace('.',',')+' %';
+  $('left').textContent=fmt(left);
+  $('days').textContent=days>0?days:0;
+  if(left===0){$('perDay').textContent='0';$('perWeek').textContent='0';$('msg').textContent='Eesmärk on täis!';return}
+  if(days<=0){$('perDay').textContent='–';$('perWeek').textContent='–';$('msg').textContent='Tähtaeg on möödas – vali hilisem kuupäev.';return}
+  var per=Math.ceil(left/days);
+  $('perDay').textContent=fmt(per);
+  $('perWeek').textContent=fmt(per*7);
+  $('msg').textContent=days+' päeva jooksul, kuni '+pad(end.getDate())+'.'+pad(end.getMonth()+1)+'.'+end.getFullYear()+'.';
+}
+var ids=['goal','cur','end','today'];
+for(var i=0;i<ids.length;i++){$(ids[i]).addEventListener('input',calc,false);$(ids[i]).addEventListener('change',calc,false);$(ids[i]).addEventListener('keyup',calc,false)}
+
+// Jätab sisestatud väärtused meelde (kui brauser lubab)
+try{
+  var saved=JSON.parse(localStorage.getItem('sammud')||'null');
+  if(saved){$('goal').value=saved.goal;$('cur').value=saved.cur;$('end').value=saved.end;$('today').checked=saved.today}
+}catch(e){}
+function save(){try{localStorage.setItem('sammud',JSON.stringify({goal:$('goal').value,cur:$('cur').value,end:$('end').value,today:$('today').checked}))}catch(e){}}
+for(var j=0;j<ids.length;j++){$(ids[j]).addEventListener('change',save,false);$(ids[j]).addEventListener('keyup',save,false)}
+
+calc();
+})();
+</script>
+</body>
+</html>
